@@ -35,6 +35,35 @@ export type FollowedAircraft = Aircraft & {
   onGround: boolean;
 };
 
+/** 예상 노선의 공항. 이름과 도시는 adsbdb가 주는 영어 그대로이고, 한글 이름은 브라우저의 공항 표에서 붙임 */
+export type RouteAirport = {
+  /** IATA 코드(예: ICN). 없는 공항도 있음 */
+  iata?: string;
+  /** ICAO 코드(예: RKSI) */
+  icao: string;
+  /** 공항 이름(영어) */
+  name: string;
+  /** 도시(영어). 인천공항이 "Seoul"처럼 공항 소재지와 다를 수 있음 */
+  city: string;
+  lat: number;
+  lon: number;
+};
+
+/** 편명으로 찾은 예상 노선. 편명 기준 추정이라 실제와 다를 수 있음 */
+export type FlightRoute = {
+  callsign: string;
+  origin: RouteAirport;
+  destination: RouteAirport;
+};
+
+/** `GET /route/{callsign}` 응답. 노선 정보가 없는 편명이면 route가 null */
+export type RouteResponse = {
+  route: FlightRoute | null;
+};
+
+/** 노선을 물어볼 수 있는 편명 형식. 영문 대문자와 숫자 2~8자(ADS-B 편명 최대 8자) */
+export const isCallsign = (value: string): boolean => /^[A-Z0-9]{2,8}$/.test(value);
+
 /** `aircraft/{hex}` 토픽에 retained로 발행되는 따라가기 스냅샷 */
 export type FollowSnapshot = {
   hex: string;

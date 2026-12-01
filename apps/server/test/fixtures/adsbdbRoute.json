@@ -1,0 +1,39 @@
+{
+  "response": {
+    "flightroute": {
+      "callsign": "TWB304",
+      "callsign_icao": "TWB304",
+      "callsign_iata": "TW304",
+      "airline": {
+        "name": "Tway Airlines",
+        "icao": "TWB",
+        "iata": "TW",
+        "country": "South Korea",
+        "country_iso": "KR",
+        "callsign": "TWAY AIR"
+      },
+      "origin": {
+        "country_iso_name": "JP",
+        "country_name": "Japan",
+        "elevation": 26,
+        "iata_code": "KIX",
+        "icao_code": "RJBB",
+        "latitude": 34.4273,
+        "longitude": 135.244,
+        "municipality": "Osaka",
+        "name": "Kansai International Airport"
+      },
+      "destination": {
+        "country_iso_name": "KR",
+        "country_name": "South Korea",
+        "elevation": 23,
+        "iata_code": "ICN",
+        "icao_code": "RKSI",
+        "latitude": 37.4691,
+        "longitude": 126.451,
+        "municipality": "Seoul",
+        "name": "Incheon International Airport"
+      }
+    }
+  }
+}
