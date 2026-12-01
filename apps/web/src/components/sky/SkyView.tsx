@@ -8,6 +8,7 @@ import { distanceKm } from '../../lib/geo/distance';
 import { predictPosition } from '../../lib/geo/interpolate';
 import { angleDiff, pickLocked, projectToScreen, skyDirection } from '../../lib/sky';
 import { useLocationStore } from '../../store/location';
+import { RouteRow } from '../route/RouteRow';
 import { BackIcon, MapIcon } from './skyIcons';
 
 const HEADER_HEIGHT = 104;
@@ -117,7 +118,7 @@ export const SkyView = ({
       const dir = skyDirection(me, pos);
       if (!dir) return null;
       const p = projectToScreen(dir, view);
-      return p.visible ? { ...p, item, dir, groundKm: distanceKm(me, pos) } : null;
+      return p.visible ? { ...p, item, pos, dir, groundKm: distanceKm(me, pos) } : null;
     })
     .filter((p): p is NonNullable<typeof p> => p !== null);
   const locked = pickLocked(planes, { x: size.width / 2, y: centerY }, RETICLE_RADIUS);
@@ -295,7 +296,9 @@ const Compass = ({ heading, width, pxPerDeg }: { heading: number; width: number;
 };
 
 type Plane = {
-  item: { hex: string; callsign?: string; altFt?: number; speedKt?: number };
+  item: { hex: string; callsign?: string; altFt?: number; speedKt?: number; trackDeg?: number };
+  /** 지금 예상 위치 */
+  pos: { lat: number; lon: number };
   dir: { elevationDeg: number };
   groundKm: number;
 };
@@ -321,6 +324,11 @@ const LockedCard = ({ plane, ago, onShowOnMap }: { plane: Plane; ago: string; on
           <span className="caption">나와의 거리</span>
         </div>
       </div>
+      <RouteRow
+        callsign={plane.item.callsign}
+        position={{ ...plane.pos, altFt: plane.item.altFt, trackDeg: plane.item.trackDeg }}
+        tone="sky"
+      />
       <div className="sky-stats">
         <div className="sky-stat">
           <span>고도</span>

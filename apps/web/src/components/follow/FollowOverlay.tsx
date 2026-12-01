@@ -16,13 +16,14 @@ import {
   formatTrack,
 } from '../../lib/format';
 import { bearingDeg } from '../../lib/geo/bearing';
-import { arrivalLabel, departureLabel, describePlace } from '../../lib/airports';
+import { arrivalLabel, departureLabel, describePlace, type TicketEnd } from '../../lib/airports';
 import { distanceKm } from '../../lib/geo/distance';
 import { predictPosition } from '../../lib/geo/interpolate';
 import { useFlightsStore } from '../../store/flights';
 import { markLanded, useFollowStore } from '../../store/follow';
 import { useLocationStore } from '../../store/location';
 import { ArrowIcon, PlaneIcon, TargetIcon, WifiOffIcon } from '../mapUi/icons';
+import { RouteRow } from '../route/RouteRow';
 
 /** 따라가기 화면에 필요한 값을 1초마다 다시 계산 */
 const useFollowView = () => {
@@ -51,6 +52,7 @@ const useFollowView = () => {
     phase,
     serverNowMs,
     clockOffsetMs,
+    position,
     // 비행기에서 나까지 거리와 방향 ("내 위치 ↗ 148 km")
     fromMeKm: position ? distanceKm(me, position) : null,
     toMeDeg: position ? bearingDeg(position, me) : 0,
@@ -176,6 +178,10 @@ const ActiveSheet = ({ view }: { view: View }) => {
           <span className="caption">나에게서</span>
         </div>
       </div>
+      <RouteRow
+        callsign={a?.callsign}
+        position={view.position && { ...view.position, altFt: a?.altFt, trackDeg: a?.trackDeg }}
+      />
       <div className="stats">
         <Stat label="고도" main={alt?.main} sub={alt?.sub} />
         <Stat label="속도" main={speed?.main} sub={speed?.sub} />
@@ -266,6 +272,9 @@ const clockText = (serverMs: number, clockOffsetMs: number) =>
     hour12: false,
   });
 
+/** 탑승권 시각 줄: 공항이면 "GMP · 14:58", 공항이 아니면 시각만 */
+const ticketTime = (code: string | undefined, time: string) => (code ? `${code} · ${time}` : time);
+
 /**
  * 착륙 화면 (사용자 결정 2026-11-09: 목업 A "탑승권 카드").
  * 경고처럼 보이던 예전 화면 대신, 무사히 함께 비행을 마친 느낌을 주려고
@@ -275,8 +284,8 @@ const LandedSheet = ({ view, onExit }: { view: View; onExit: () => void }) => {
   const name = nameOf(view.last, view.hex);
   const from = view.trail[0];
   const to = view.last;
-  const departure = from ? departureLabel(describePlace(from)) : '출발 지점';
-  const arrival = to ? arrivalLabel(describePlace(to)) : { title: '도착 지점', short: '도착 지점' };
+  const departure: TicketEnd = from ? departureLabel(describePlace(from)) : { place: '출발 지점' };
+  const arrival: TicketEnd = to ? arrivalLabel(describePlace(to)) : { place: '도착 지점' };
   const landedAt = view.landedAt ?? view.serverNowMs;
   const maxAlt = formatAltitude(view.maxAltFt ?? undefined);
 
@@ -296,14 +305,18 @@ const LandedSheet = ({ view, onExit }: { view: View; onExit: () => void }) => {
         <div className="ticket-route">
           <div>
             <span className="ticket-label">출발</span>
-            <span className="ticket-place">{departure}</span>
-            <span className="ticket-time mono">{clockText(view.startedAt, view.clockOffsetMs)}</span>
+            <span className="ticket-place">{departure.place}</span>
+            <span className="ticket-time mono">
+              {ticketTime(departure.code, clockText(view.startedAt, view.clockOffsetMs))}
+            </span>
           </div>
           <PlaneRouteIcon />
           <div className="ticket-to">
             <span className="ticket-label">도착</span>
-            <span className="ticket-place">{arrival.short}</span>
-            <span className="ticket-time mono">{clockText(landedAt, view.clockOffsetMs)}</span>
+            <span className="ticket-place">{arrival.place}</span>
+            <span className="ticket-time mono">
+              {ticketTime(arrival.code, clockText(landedAt, view.clockOffsetMs))}
+            </span>
           </div>
         </div>
         <div className="ticket-stats">

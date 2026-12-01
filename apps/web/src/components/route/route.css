@@ -1,0 +1,119 @@
+/* ---------- 예상 노선 줄 (RouteRow) ----------
+   지도·따라가기 카드는 밝은 셀(--cell), 하늘 모드는 어두운 카드 위라 is-sky에서 색만 바꿈 */
+.route-row {
+  --route-bg: var(--cell);
+  --route-text: var(--text);
+  --route-sub: var(--text-sub);
+  --route-line: var(--line);
+  --route-accent: var(--accent);
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--route-bg);
+  color: var(--route-text);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.route-row.is-sky {
+  --route-bg: rgba(255, 255, 255, 0.06);
+  --route-text: #f2f4f8;
+  --route-sub: #a9b4c8;
+  --route-line: #3a4a6b;
+  --route-accent: var(--sky-accent);
+}
+
+.route-row.is-compact {
+  padding: 8px 12px;
+}
+
+.route-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--route-sub);
+}
+
+.route-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--route-line);
+  color: var(--route-sub);
+}
+
+.route-row.is-unsure .route-badge {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.route-ends {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.route-end {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.route-end.is-to {
+  text-align: right;
+}
+
+.route-code {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.route-city {
+  font-size: 11px;
+  color: var(--route-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 96px;
+}
+
+.route-track {
+  position: relative;
+  height: 2px;
+  background: var(--route-line);
+}
+
+.route-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--route-accent);
+}
+
+.route-plane {
+  position: absolute;
+  top: -7px;
+  transform: translateX(-50%);
+  display: flex;
+  color: var(--route-accent);
+}
+
+/* D: 위치와 안 맞음. 점선, 코드는 흐리게 */
+.route-row.is-unsure .route-track {
+  height: 0;
+  background: none;
+  border-top: 1.5px dashed var(--route-line);
+}
+
+.route-row.is-unsure .route-code {
+  color: var(--route-sub);
+}
+
+.route-skeleton {
+  width: 34px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--route-line);
+}

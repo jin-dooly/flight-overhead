@@ -16,6 +16,19 @@ export const MQTT_URL: string =
     ? DEPLOYED_MQTT_URL
     : 'ws://localhost:4000/mqtt');
 
+/**
+ * 서버 HTTP 주소. MQTT와 같은 서버·포트라 MQTT 주소에서 만듦
+ * (wss://x/mqtt → https://x, ws://localhost:4000/mqtt → http://localhost:4000).
+ * 따로 환경 변수를 두면 두 값이 어긋날 수 있어서 하나만 둠
+ */
+export const toHttpBase = (mqttUrl: string): string => {
+  const url = new URL(mqttUrl);
+  url.protocol = url.protocol === 'wss:' ? 'https:' : 'http:';
+  return url.origin;
+};
+
+export const API_BASE_URL: string = toHttpBase(MQTT_URL);
+
 // 지도에 보여 주는 반경(km). 기획서의 "내 위치 상공 20km". 바깥 원(20km)과 안쪽 원(10km)도 이 값을 씀.
 // 서버는 격자 중심에서 21해리(약 39km)를 보내 주므로, 격자 안 어디에 있어도 반경 30km 안 비행기는 다 들어 있음
 export const RADIUS_KM = 20;

@@ -49,6 +49,10 @@ export const Attribution = () => (
     /{' '}
     <a href="https://adsb.fi" target="_blank" rel="noreferrer">
       adsb.fi
+    </a>{' '}
+    · 노선{' '}
+    <a href="https://www.adsbdb.com" target="_blank" rel="noreferrer">
+      adsbdb
     </a>
   </div>
 );
