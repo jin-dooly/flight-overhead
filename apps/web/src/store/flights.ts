@@ -27,6 +27,8 @@ type FlightsState = {
   selectedHex: string | null;
   /** 지도에 보여 주는 반경(km). 기본 20, 비행기가 없을 때 "반경 넓히기"로 30 */
   radiusKm: number;
+  /** 탭이 3분 넘게 숨겨져 격자 구독을 잠시 푼 상태 (hooks/useHiddenPause.ts) */
+  paused: boolean;
 };
 
 // 매 프레임 바뀌는 값(마커 위치)은 여기 넣지 않음. 스냅샷이 올 때만 바뀌는 값만 둠
@@ -38,6 +40,7 @@ export const useFlightsStore = create<FlightsState>(() => ({
   clockOffsetMs: 0,
   selectedHex: null,
   radiusKm: RADIUS_KM,
+  paused: false,
 }));
 
 /** 지금 시각을 서버 시계 기준으로. 비행기 위치 시각(seenAt)과 스냅샷 시각(fetchedAt)이 서버 시각이라 같은 기준으로 맞춤 */

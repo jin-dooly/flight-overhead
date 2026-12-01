@@ -16,9 +16,12 @@ export const useGridSubscription = () => {
     const grid = toGrid(s.lat, s.lon);
     return snapshotTopic(grid.lat, grid.lon);
   });
+  // 탭을 3분 넘게 숨기면 구독을 풀어 서버가 이 격자 폴링을 멈추게 함. 다시 보이면 새로 구독해서 최신 스냅샷을 받음.
+  // 연결 자체는 끊지 않음: 끊었다가 다시 붙는 동안 격자가 바뀌면 mqtt.js 재구독 목록에서 새 격자가 빠질 수 있어서
+  const paused = useFlightsStore((s) => s.paused);
 
   useEffect(() => {
-    if (!topic) return;
+    if (!topic || paused) return;
     // 이전 격자의 비행기가 새 위치에 잠깐 보이지 않게 스냅샷을 비움
     useFlightsStore.setState({ topic, snapshot: null });
     const client = getMqttClient();
@@ -27,5 +30,5 @@ export const useGridSubscription = () => {
     return () => {
       client.unsubscribe(topic);
     };
-  }, [topic]);
+  }, [topic, paused]);
 };
