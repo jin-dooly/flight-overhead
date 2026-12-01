@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { useFollowSubscription } from './hooks/useFollowSubscription';
 import { useGridSubscription } from './hooks/useGridSubscription';
+import { useHiddenPause } from './hooks/useHiddenPause';
 import { goBackOr, useMode } from './hooks/useMode';
 import { MapPage } from './pages/MapPage';
 import { useLocationStore } from './store/location';
@@ -34,6 +35,8 @@ function App() {
     return () => clearTimeout(timer);
   }, []);
 
+  // 탭을 3분 넘게 숨기면 격자 구독을 잠시 풂(아무도 안 보는 탭이 서버 폴링을 붙잡지 않게)
+  useHiddenPause();
   // 위치 격자를 구독함. 모드와 상관없이 App에서 부르므로 하늘 모드에서도 데이터가 계속 들어옴
   useGridSubscription();
   // 따라가는 기체 토픽도 App에서 구독해서, 하늘 모드에 다녀와도 따라가기가 이어지게 함
