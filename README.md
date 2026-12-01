@@ -24,13 +24,15 @@
 - 데이터 소스 두 곳(adsb.lol, adsb.fi)을 번갈아 부르고, 한쪽이 실패하면 다른 쪽으로 자동 전환
 - 따라가기: 비행기 하나를 지도 가운데에 고정하고 착륙하거나 신호가 끊길 때까지 같이 이동, 지나온 경로를 점선으로 표시
 - 고도별 아이콘 색: 이착륙 주황, 저고도 황토, 중고도 초록, 순항 보라. 오른쪽 아래 "고도" 버튼으로 범례를 펼치고, 카드의 고도 칸에도 색 점과 구간 이름 표시
+- 예상 노선: 편명으로 출발지 → 도착지와 진행 막대를 카드에 표시(지도, 따라가기, 하늘 모드). 편명 기준 추정이라, 지금 위치와 맞지 않으면 점선과 "확인 안 됨"으로 보여 줌
 - 하늘 모드: 폰을 하늘로 들면 그 방향의 비행기를 보여 줌. 센서가 없거나 권한을 거부하면 끌어서 둘러보기
 
 ## 현재 상태 (2026-12-01)
 
 - 기획서의 MVP, 따라가기, 하늘 모드까지 완료하고 배포했습니다. 추가 기능 중 고도별 색상까지 했고, 지도 모드의 경로 꼬리(모든 비행기)는 하지 않기로 했습니다.
+- 2026-12-01 추가 기능으로 예상 노선(adsbdb)을 붙였습니다.
 - 호출 제한 대응으로 두 소스 번갈아 부르기, adsb.lol API 키(2026-11-14), 숨긴 탭의 격자 구독 잠시 풀기(2026-12-01)를 넣었습니다. 효과는 배포 뒤 Render 로그로 확인할 예정입니다.
-- 테스트: shared 21, server 75, web 119개 (`pnpm test`)
+- 테스트: shared 21, server 90, web 128개 (`pnpm test`)
 - 남은 질문과 결정 기록은 [`docs/PLAN.md`](docs/PLAN.md)의 "열린 질문", "결정 기록"에 있습니다.
 - 작업마다 남긴 보고서는 `docs/HANDOFF-{월일}-{주제}.md`입니다. 그때의 기록이라 지금과 다른 부분이 있을 수 있습니다.
 
@@ -42,6 +44,7 @@
 | 소스 번갈아 부르기와 백오프 | `apps/server/src/sources`, `backoff.ts` | 두 소스를 번갈아 부르고 실패하면 다른 소스로 재시도, 둘 다 실패하면 5→10→20→40→60초 |
 | 보간 애니메이션 | `apps/web/src/lib/geo/interpolate.ts`, `components/map/AircraftLayer.tsx` | React state를 거치지 않고 `requestAnimationFrame`에서 Leaflet 마커를 직접 이동 |
 | 시계 보정 | `apps/web/src/lib/mqtt.ts` | 스냅샷을 받을 때 "내 시계 - 서버 시계"를 기억해, 기기 시계가 틀려도 예측 위치가 어긋나지 않음 |
+| 예상 노선 | `apps/server/src/routes.ts`, `apps/web/src/lib/route.ts` | 편명별 노선을 서버가 캐시하고 adsbdb 요청 수를 1분 60번으로 제한. 브라우저는 지금 위치로 진행률과 노선이 맞는지 계산 |
 | 개인정보 | `apps/web/src/hooks/useGridSubscription.ts` | 정확한 위치는 브라우저 안에서만 쓰고, 서버에는 격자 토픽만 보냄 |
 
 ## 구조
@@ -67,6 +70,8 @@ packages/shared 공통 타입(Aircraft, Snapshot), 토픽 이름, 격자 함수
 - 외부 요청마다 adsb.lol과 adsb.fi를 번갈아 먼저 부릅니다. 먼저 부른 쪽이 실패하면 같은 요청을 다른 쪽으로 재시도하고(`status/source`가 `fallback`), 둘 다 실패하면 간격을 10초, 20초, 40초, 60초로 늘립니다.
 - `ADSB_LOL_API_KEY`가 있으면 adsb.lol 요청에만 `x-api-key`로 붙여, IP가 아니라 키 기준으로 호출 제한을 셉니다.
 - 브라우저 연결은 구독만 할 수 있고, 발행하면 연결이 끊깁니다.
+- 한글 공항 표(`packages/shared/src/airports.ts`)에 없어서 영어로 보인 공항은 `GET /stats/missing-airports`로 볼 수 있습니다(서버 메모리에만 있어서 서버가 잠들면 비워짐).
+- 예상 노선은 MQTT가 아니라 HTTP `GET /route/{편명}`(예: `/route/KAL072`)으로 받습니다. 응답은 `{ route: FlightRoute | null }`이고, 서버가 편명별로 캐시합니다(찾음 6시간, 없음 1시간). 웹은 MQTT 주소에서 같은 서버의 HTTP 주소를 만듭니다.
 
 ## 실행
 
@@ -102,3 +107,4 @@ pnpm --filter @flight/web dev
 
 - 지도: © OpenStreetMap contributors
 - 비행기 위치: [adsb.lol](https://adsb.lol), [adsb.fi](https://adsb.fi) (비상업 용도)
+- 예상 노선: [adsbdb](https://www.adsbdb.com)
