@@ -15,6 +15,7 @@ import type { DataStatus } from '../../lib/mapStatus';
 import type { WithDistance } from '../../lib/nearby';
 import { useFlightsStore } from '../../store/flights';
 import { useLocationStore } from '../../store/location';
+import { RouteRow } from '../route/RouteRow';
 import { ArrowIcon, ClockIcon, CloseIcon, PlaneIcon, RefreshIcon, SkyIcon, WidenIcon } from './icons';
 
 type Props = {
@@ -119,6 +120,11 @@ const DetailSheet = ({
           <span className="caption">나와의 거리</span>
         </div>
       </div>
+
+      <RouteRow
+        callsign={a.callsign}
+        position={{ ...predictPosition(a, serverNowMs), altFt: a.altFt, trackDeg: a.trackDeg }}
+      />
 
       <div className="stats">
         <Stat
