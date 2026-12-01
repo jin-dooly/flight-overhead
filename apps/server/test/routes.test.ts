@@ -1,4 +1,4 @@
-import type { FlightRoute, RouteResponse } from '@flight/shared';
+import { findAirport, type FlightRoute, type RouteResponse } from '@flight/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { startServer, type RunningServer } from '../src/app';
 import { loadConfig } from '../src/config';
@@ -193,17 +193,24 @@ describe('공항 표에 없는 공항 세기', () => {
     destination: airport(to, to),
   });
 
+  // 표에 공항을 추가해도 깨지지 않게, 실제로 없는 가짜 코드를 씀 (DLC, YVR로 썼다가 표에 추가되며 깨졌음)
+  const NOT_IN_TABLE = ['QQA', 'QQB'] as const;
+
+  it('가짜 코드는 공항 표에 없다 (아래 테스트의 전제)', () => {
+    for (const code of NOT_IN_TABLE) expect(findAirport(code)).toBeUndefined();
+  });
+
   it('표에 있는 공항(ICN)은 세지 않고, 없는 공항은 편명 수를 세어 많은 순으로 보여 준다', () => {
     const logs: string[] = [];
     const missing = createMissingAirports({ now: () => 5, log: (m) => logs.push(m) });
-    missing.record(r('A1', 'ICN', 'DLC'));
-    missing.record(r('A2', 'DLC', 'ICN'));
-    missing.record(r('A3', 'ICN', 'YVR'));
+    missing.record(r('A1', 'ICN', 'QQA'));
+    missing.record(r('A2', 'QQA', 'ICN'));
+    missing.record(r('A3', 'ICN', 'QQB'));
     const report = missing.report();
     expect(report.since).toBe(5);
     expect(report.airports.map((a) => [a.code, a.callsigns])).toEqual([
-      ['DLC', 2],
-      ['YVR', 1],
+      ['QQA', 2],
+      ['QQB', 1],
     ]);
     // 로그는 공항마다 처음 한 번만
     expect(logs).toHaveLength(2);
@@ -220,7 +227,7 @@ describe('공항 표에 없는 공항 세기', () => {
       { ...loadConfig({}), port: 0 },
       {
         fetchSnapshot: async () => ({ status: 'ok', snapshot: { aircraft: [], source: 'adsb.lol', fetchedAt: 1 } }),
-        fetchRoute: async (c) => r(c, 'ICN', 'DLC'),
+        fetchRoute: async (c) => r(c, 'ICN', 'QQA'),
         host: '127.0.0.1',
         log: () => {},
       }
@@ -231,7 +238,7 @@ describe('공항 표에 없는 공항 세기', () => {
       await fetch(`${base}/route/CSN696`); // 캐시에서 답함 → 세지 않음
       await fetch(`${base}/route/CSN682`);
       const report = (await (await fetch(`${base}/stats/missing-airports`)).json()) as MissingAirportsReport;
-      expect(report.airports.map((a) => [a.code, a.callsigns])).toEqual([['DLC', 2]]);
+      expect(report.airports.map((a) => [a.code, a.callsigns])).toEqual([['QQA', 2]]);
     } finally {
       await running.close();
     }
