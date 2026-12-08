@@ -70,7 +70,7 @@ packages/shared 공통 타입(Aircraft, Snapshot), 토픽 이름, 격자 함수
 - 외부 요청마다 adsb.lol과 adsb.fi를 번갈아 먼저 부릅니다. 먼저 부른 쪽이 실패하면 같은 요청을 다른 쪽으로 재시도하고(`status/source`가 `fallback`), 둘 다 실패하면 간격을 10초, 20초, 40초, 60초로 늘립니다.
 - `ADSB_LOL_API_KEY`가 있으면 adsb.lol 요청에만 `x-api-key`로 붙여, IP가 아니라 키 기준으로 호출 제한을 셉니다.
 - 브라우저 연결은 구독만 할 수 있고, 발행하면 연결이 끊깁니다.
-- 한글 공항 표(`packages/shared/src/airports.ts`)에 없어서 영어로 보인 공항은 `GET /stats/missing-airports`로 볼 수 있습니다(서버 메모리에만 있어서 서버가 잠들면 비워짐).
+- 한글 공항 표(`packages/shared/src/airports.ts`)에 없어서 영어로 보인 공항은 서버 로그에 `표에 없는 공항: DLC (…) · 편명 CSN696`처럼 한 줄씩 남습니다. Render 로그(7일 보관)에서 `표에 없는 공항`으로 검색해 확인합니다. 그날 서버가 켜진 뒤의 집계는 `GET /stats/missing-airports`로도 볼 수 있습니다(메모리에만 있어서 서버가 잠들면 비워짐).
 - 예상 노선은 MQTT가 아니라 HTTP `GET /route/{편명}`(예: `/route/KAL072`)으로 받습니다. 응답은 `{ route: FlightRoute | null }`이고, 서버가 편명별로 캐시합니다(찾음 6시간, 없음 1시간). 웹은 MQTT 주소에서 같은 서버의 HTTP 주소를 만듭니다.
 
 ## 실행

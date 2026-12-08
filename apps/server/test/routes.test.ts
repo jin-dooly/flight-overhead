@@ -212,8 +212,12 @@ describe('공항 표에 없는 공항 세기', () => {
       ['QQA', 2],
       ['QQB', 1],
     ]);
-    // 로그는 공항마다 처음 한 번만
-    expect(logs).toHaveLength(2);
+    // 로그는 표에 없는 공항이 나올 때마다 편명과 함께 한 줄씩 (Render 로그로 일주일치를 셈). ICN은 남기지 않음
+    expect(logs).toEqual([
+      '표에 없는 공항: QQA (QQA Airport, QQA) · 편명 A1',
+      '표에 없는 공항: QQA (QQA Airport, QQA) · 편명 A2',
+      '표에 없는 공항: QQB (QQB Airport, QQB) · 편명 A3',
+    ]);
   });
 
   it('IATA가 없으면 ICAO 코드로 센다', () => {
